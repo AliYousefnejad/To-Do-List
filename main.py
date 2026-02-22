@@ -1,15 +1,18 @@
+import sys
+
+
 def get_input(Option):
     return input(Option).strip()
 
 def Add_task(task):
     new_task = input("What is your task?\n").strip()
 
-    if new_task in (t.lower() for t in task):
+    if new_task.lower() in (t["title"].lower() for t in task):
         print("It's already exits on your schedule.")
         print("\n")
         return
         
-    task.append(new_task)
+    task.append({"title": new_task, "done": False})
     print(f"{new_task} Added !")
     print("\n")
 
@@ -30,15 +33,26 @@ def Task_list(task):
         return
 
     for index, t in enumerate(task, start=1):
-        print(f"{index}. {t}")
+        status = "✅" if t['done'] else "❌"
+        print(f"{index}. {t['title']} {status}")
 
 
-def Task_done(task):#wirte it
-    return
+def Task_done(task):#wirte it 
+    Task_list(task)
+    print("\n")
+    done = input("Which Task done :\n").strip()
+    for t in task:
+        if done.lower() == t["title"].lower():
+            t['done'] = True
+            print(f"{t["title"]} is done ! \n")
+            return
+        
+        print(f"{done} not found.\n")
 
     
 def Exit():
-    print("Good Luck Buddy !")
+    print("\nGood Luck Buddy !\n")
+    sys.exit()
 
 def Menu():
     task = []
@@ -56,6 +70,8 @@ def Menu():
         elif Option == "3":
             Task_list(task)
             print("\n")
+        elif Option == "4":
+            Task_done(task)    
         elif Option == "0":
             Exit()
         else:
@@ -67,6 +83,7 @@ def print_Menu():
     print("1. Add new task")
     print("2. Remove task")
     print("3. Task List")
+    print("4. Done tasks")
     print("0. Exit")
 
 
