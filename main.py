@@ -1,61 +1,103 @@
-import sys
+import heapq
+import itertools
 
 
 def get_input(Option):
     return input(Option).strip()
 
-def Add_task(task):
+counter = itertools.count()
+
+def Add_task(heap):
     new_task = input("What is your task?\n").strip()
 
-    if new_task.lower() in (t["title"].lower() for t in task):
-        print("It's already exits on your schedule.")
-        print("\n")
+    if any(task['title'].lower() == new_task.lower() for _, _, task in heap):
+            print("It's already exits on your schedule.")
+            print("\n")
+            return
+    
+    try:   
+        priority = int(input("Set priority (1 = highest): \n"))
+    except ValueError:
+        print("Please enter a valid number for priority ! \n")
         return
-        
-    task.append({"title": new_task, "done": False})
-    print(f"{new_task} Added !")
+
+    task = {
+        "title": new_task,
+        "done": False
+    }
+    heapq.heappush(heap, (priority, next(counter), task))
+    print(f"{new_task} Added with priority {priority} !")
     print("\n")
 
-def Remove(task):
+def Remove(heap):
     Rem_task = input("Which tasks do you want to remove? \n").strip()
-    if Rem_task in task:
-        task.remove(Rem_task)
-        print(f"{Rem_task} Removed !")
-        print("\n")
+    temp = []
+    
+    removed = False
+    while heap:
+        item = heapq.heappop(heap)
 
-    print("Task not found !")
+        if item[2]["title"].lower() == Rem_task.lower():
+            removed = True
+            print(f"{Rem_task} Removed !")
+            print("\n")
+            break
+        temp.append(item)
+
+    for item in temp:
+        heapq.heappush(heap, item)
+
+    if not removed:
+        print("Task not found !")
 
 
-def Task_list(task):
+def Task_list(heap):
     print("\n")
-    if not task:
+    if not heap:
         print("No tasks yet. \n")
         return
+    
+    sorted_task = sorted(heap)
 
-    for index, t in enumerate(task, start=1):
-        status = "✅" if t['done'] else "❌"
-        print(f"{index}. {t['title']} {status}")
+    for i, (priority, _, task) in enumerate(sorted_task, start=1):
+        status = "✅" if task["done"] else "❌"
+        print(f"{i}. [{priority}] {task['title']} {status}")
+    print()
 
 
-def Task_done(task):#wirte it 
-    Task_list(task)
+def Task_done(heap):#wirte it 
+    Task_list(heap)
     print("\n")
     done = input("Which Task done :\n").strip()
-    for t in task:
-        if done.lower() == t["title"].lower():
-            t['done'] = True
-            print(f"{t["title"]} is done ! \n")
-            return
-        
+
+    temp = []
+    found = False
+
+    while heap:
+        priority, cid, task = heapq.heappop(heap)
+        if task['title'].lower() == done.lower():
+            task['done'] = True
+            found = True
+            heapq.heappush(heap, (priority, cid, task))
+            print(f"{task['title']} is done !\n")
+            break
+        temp.append((priority, cid, task))
+
+
+    for item in temp:
+        heapq.heappush(heap, item)
+
+
+    if not found:
         print(f"{done} not found.\n")
 
     
 def Exit():
     print("\nGood Luck Buddy !\n")
-    sys.exit()
+
 
 def Menu():
-    task = []
+    heap = []
 
     while True:
         print_Menu()
@@ -64,16 +106,17 @@ def Menu():
 
 
         if Option == "1":
-            Add_task(task)
+            Add_task(heap)
         elif Option == "2":
-            Remove(task)
+            Remove(heap)
         elif Option == "3":
-            Task_list(task)
+            Task_list(heap)
             print("\n")
         elif Option == "4":
-            Task_done(task)    
+            Task_done(heap)    
         elif Option == "0":
             Exit()
+            break
         else:
             print("Invalid Option !")
         
